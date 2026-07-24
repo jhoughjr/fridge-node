@@ -1,0 +1,28 @@
+# fridge_node sdkconfig defaults.
+#
+# Note: neither swift-embedded-examples/esp32-led-strip-sdk nor
+# esp32-uart-echo ships an sdkconfig.defaults at all (checked while building
+# this scaffold — both 404). So there's no upstream file to copy settings
+# from; everything below is this project's own judgment call, not something
+# replicated from the reference examples. Treat it as a starting point, not
+# a verified-correct config.
+
+# Embedded Swift only supports RISC-V ESP targets (Xtensa is rejected with
+# a CMake FATAL_ERROR by the idf_swift component). This pins the target so
+# a bare `idf.py build` fails fast/clearly instead of defaulting to
+# whatever target a prior `idf.py set-target` left behind. `idf.py
+# set-target esp32c6` is still required at least once per build dir — see
+# README.md.
+CONFIG_IDF_TARGET="esp32c6"
+
+# app_main() (Main.swift) itself runs WiFi connect, I2C bus/device setup,
+# httpd start, and then the forever sample/serialize loop, all on the main
+# task. Swift String/JSON building plus several driver calls in one stack
+# frame can be stack-hungry; this bumps the v5.x default (3584 bytes) well
+# above it defensively. Untested — first build may need to raise this
+# further if it crashes with a stack-overflow watchpoint. See README
+# "Riskiest spots".
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Single, non-OTA app partition — this node has no OTA update path (yet).
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
